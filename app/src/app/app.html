@@ -1,0 +1,12 @@
+<header><button class="icon" (click)="collapsed.set(!collapsed())" aria-label="Toggle navigation" [attr.aria-expanded]="!collapsed()">☰</button><a class="logo" routerLink="/">Arcade<span>X</span></a><form class="global-search" (ngSubmit)="goSearch()"><input name="q" type="search" placeholder="Search games" aria-label="Search games" [(ngModel)]="search"><button type="submit">⌕</button></form><a class="top-link" routerLink="/profile" fragment="favorites">♡ <span>Favorites</span></a><a class="primary" [routerLink]="data.user()?'/profile':'/auth'">{{data.user()?'Profile':'Sign in'}}</a></header>
+<div class="layout" [class.collapsed]="collapsed()"><aside aria-label="Primary navigation"><nav>
+<a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">⌂ <span>Home</span></a>
+<a routerLink="/catalog" routerLinkActive="active">▦ <span>Games catalog</span></a>
+<a routerLink="/catalog" [queryParams]="{genre:'Racing'}">⚡ <span>Trending</span></a>
+<a routerLink="/catalog" [queryParams]="{genre:'Arcade'}">✦ <span>Arcade</span></a>
+<a routerLink="/profile" fragment="favorites">♡ <span>Favorites</span></a>
+<a routerLink="/profile" fragment="history">◷ <span>Recently played</span></a>
+<a routerLink="/profile">◎ <span>My profile</span></a>
+@if(data.admin()){<a routerLink="/admin">⚙ <span>Admin dashboard</span></a>}
+</nav></aside>
+<main>@if(data.ready()&&!data.connected()){<div class="notice">Demo catalog · Firebase configuration required for accounts and saved games.</div>}@if(data.error()){<div class="notice" role="alert">{{data.error()}}</div>}@if(data.connected()&&!data.liveCatalog()){<div class="notice">Concept catalog · Sample titles until an administrator adds live games.</div>}<router-outlet /></main></div>

@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  function owns(uid){return signedIn() && request.auth.uid == uid;}
+  function admin(){return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));}
+  match /admins/{uid} {allow get: if owns(uid); allow list, write: if false;}
+  match /games/{id} {
+   allow read: if true;
+   allow create, update: if admin()
+     && request.resource.data.keys().hasOnly(['title','genre','description','thumbnail','previewVideoUrl','gameUrl','featured','isNew'])
+     && request.resource.data.title is string && request.resource.data.title.size() <= 100
+     && request.resource.data.genre in ['Action','Racing','Adventure','Puzzle','Sports','Arcade','Simulation','Strategy']
+     && request.resource.data.description is string && request.resource.data.description.size() <= 5000
+     && request.resource.data.thumbnail is string && request.resource.data.previewVideoUrl is string
+     && request.resource.data.gameUrl is string && request.resource.data.featured is bool && request.resource.data.isNew is bool;
+   allow delete: if admin();
+   match /scores/{uid} {allow read: if true; allow write: if false;}
+  }
+  match /users/{uid} {
+   allow get: if owns(uid); allow list: if false;
+   allow create: if owns(uid) && request.resource.data.keys().hasOnly(['displayName','createdAt'])
+     && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 40
+     && request.resource.data.createdAt == request.time;
+   allow update, delete: if false;
+   match /favorites/{id} {
+    allow read, delete: if owns(uid);
+    allow create, update: if owns(uid) && request.resource.data.keys().hasOnly(['createdAt']) && request.resource.data.createdAt == request.time;
+   }
+   match /history/{id} {
+    allow read, delete: if owns(uid);
+    allow create, update: if owns(uid) && request.resource.data.keys().hasOnly(['playedAt']) && request.resource.data.playedAt == request.time;
+   }
+  }
+ }
+}
