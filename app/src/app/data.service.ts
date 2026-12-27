@@ -1,10 +1,8 @@
 import { Injectable, signal } from '@angular/core';
-import { initializeApp } from 'firebase/app';
-import { Auth, createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, sendPasswordResetEmail, User } from 'firebase/auth';
+import { Auth, createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut, updateProfile, sendPasswordResetEmail, User } from 'firebase/auth';
 import { Firestore, collection, doc, getDoc, onSnapshot, setDoc, deleteDoc, serverTimestamp, Unsubscribe, query, orderBy, limit, writeBatch } from 'firebase/firestore';
 import { demoGames, GameItem } from './game.model';
-import { loadConfig } from './firebase-config';
-import { getFirestore } from 'firebase/firestore';
+import { connectFirebase } from './firebase-connection';
 export interface Score {name:string; score:number}
 @Injectable({providedIn:'root'})
 export class DataService {
@@ -14,8 +12,8 @@ export class DataService {
  private auth?: Auth; private db?: Firestore; private subscriptions: Unsubscribe[] = [];
  constructor(){ void this.init(); }
  private async init(){
-  try { const config=await loadConfig(); if(!config) return;
-   const app=initializeApp(config); this.auth=getAuth(app); this.db=getFirestore(app);
+  try { const connection=await connectFirebase(); if(!connection) return;
+   this.auth=connection.auth; this.db=connection.db;
    this.connected.set(true);
    onSnapshot(collection(this.db,'games'),s=>{this.liveCatalog.set(!s.empty); this.games.set(s.empty?demoGames:s.docs.map(d=>({...d.data(),id:d.id} as GameItem))); this.error.set('');},e=>this.error.set('Database unavailable: '+e.message));
    onAuthStateChanged(this.auth,async user=>{

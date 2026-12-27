@@ -18,7 +18,10 @@ Open http://localhost:4200. Build: `npm run build`. The provided Firebase web co
 Playable HTML5 games and recorded previews still need to be added. Add only games/footage you own or have permission to distribute. The embedded game frame uses a sandbox and requires embeddable HTTPS or same-origin URLs. No simulated player scores or analytics are represented as actual data.
 
 ## Firebase
-Project: `arcadex-f3db0` (Spark free plan, Firestore Standard Mumbai). Access rules are in `firestore.rules`. Reapply changes via Firebase CLI after signing in to your own account:
+Project: `arcadex-f3db0` (Spark free plan, Firestore Standard Mumbai).
+
+The Angular connection entry point is `src/app/firebase-connection.ts`. It loads the existing public web configuration through `src/app/firebase-config.ts` and returns Firebase Authentication and Firestore instances. `src/app/data.service.ts` uses it for the catalog, accounts, favorites, history and restricted admin operations. No separate database or service-account key is needed.
+ Access rules are in `firestore.rules`. Reapply changes via Firebase CLI after signing in to your own account:
 ```sh
 npx firebase-tools deploy --only firestore:rules --project arcadex-f3db0
 ```
